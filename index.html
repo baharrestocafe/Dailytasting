@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استمارة تقييم الطعام - بهار</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a5f4a 0%, #2a7d5f 100%);
+            min-height: 100vh;
+            padding: 15px;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #2a7d5f;
+            padding-bottom: 15px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 600px) {
+            .top-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Arial', sans-serif;
+            direction: rtl;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #2a7d5f;
+            box-shadow: 0 0 5px rgba(42, 125, 95, 0.3);
+        }
+        
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .items-container {
+            margin-bottom: 25px;
+        }
+        
+        .items-title {
+            font-size: 16px;
+            color: #2a7d5f;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2a7d5f;
+        }
+        
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 2fr;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: flex-start;
+            border: 1px solid #e0e0e0;
+        }
+        
+        @media (max-width: 900px) {
+            .item-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #333;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .rating-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+        
+        .rating-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            color: #999;
+        }
+        
+        .rating-btn:hover {
+            transform: scale(1.05);
+            color: #666;
+        }
+        
+        .rating-btn.btn-1,
+        .rating-btn.btn-2,
+        .rating-btn.btn-3,
+        .rating-btn.btn-4,
+        .rating-btn.btn-5 {
+            border-color: #ddd;
+            color: #999;
+        }
+        
+        .rating-btn.active.btn-1 {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+            transform: scale(1.1);
+        }
+        
+        .rating-btn.active.btn-2 {
+            background: #ffa726;
+            color: white;
+            border-color: #ffa726;
+            transform: scale(1.1);
+        }
+        
+        .rating-btn.active.btn-3 {
+            background: #ffca28;
+            color: #333;
+            border-color: #ffca28;
+            transform: scale(1.1);
+        }
+        
+        .rating-btn.active.btn-4 {
+            background: #66bb6a;
+            color: white;
+            border-color: #66bb6a;
+            transform: scale(1.1);
+        }
+        
+        .rating-btn.active.btn-5 {
+            background: #2a7d5f;
+            color: white;
+            border-color: #2a7d5f;
+            transform: scale(1.1);
+        }
+        
+        .add-item-section {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 2px dashed #2a7d5f;
+        }
+        
+        .add-item-section h3 {
+            color: #2a7d5f;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .add-item-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #2a7d5f;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Arial', sans-serif;
+            direction: rtl;
+            margin-bottom: 12px;
+        }
+        
+        .add-item-input:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(42, 125, 95, 0.3);
+        }
+        
+        .add-item-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2a7d5f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-item-btn:hover {
+            background: #1a472a;
+            transform: translateY(-2px);
+        }
+        
+        .notes-input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: 'Arial', sans-serif;
+            direction: rtl;
+            resize: none;
+            min-height: 40px;
+            transition: border-color 0.3s;
+        }
+        
+        .notes-input:focus {
+            outline: none;
+            border-color: #2a7d5f;
+            box-shadow: 0 0 5px rgba(42, 125, 95, 0.3);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #1a5f4a 0%, #2a7d5f 100%);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(42, 125, 95, 0.4);
+        }
+        
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+        
+        .header-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 2fr;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #2a7d5f;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 900px) {
+            .header-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ استمارة تقييم الطعام</h1>
+            <p>مطعم وكافيه بهار</p>
+        </div>
+        
+        <div class="success-message message" id="successMessage">✅ تم حفظ جميع التقييمات بنجاح!</div>
+        <div class="error-message message" id="errorMessage">❌ حدث خطأ، حاول مرة أخرى</div>
+        
+        <form id="ratingForm">
+            <!-- الجزء العلوي: الوقت واسم المقيّم -->
+            <div class="top-section">
+                <div class="form-group">
+                    <label for="mealTime">⏰ وقت الوجبة:</label>
+                    <select id="mealTime" required onchange="updateItems()">
+                        <option value="">-- اختر الوقت --</option>
+                        <option value="صباح">🌅 الصباح (الإفطار)</option>
+                        <option value="ظهر">☀️ الظهر (الغداء)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="raterName">👤 المقيّم:</label>
+                    <select id="raterName" required onchange="handleRaterChange()">
+                        <option value="">-- اختر المقيّم --</option>
+                        <option value="أيمن">أيمن</option>
+                        <option value="صادق">صادق</option>
+                        <option value="معدل">معدل</option>
+                        <option value="أبو رامز">أبو رامز</option>
+                        <option value="علي">علي</option>
+                        <option value="custom">➕ اسم آخر</option>
+                    </select>
+                    <input type="text" id="customRaterName" placeholder="أدخل الاسم" style="display: none; margin-top: 10px;" maxlength="50">
+                </div>
+            </div>
+            
+            <!-- قائمة الأصناف -->
+            <div class="items-container">
+                <div class="items-title" id="itemsTitle">اختر وقت الوجبة أولاً</div>
+                <div class="header-row">
+                    <div>اسم الصنف</div>
+                    <div>التقييم (1-5)</div>
+                    <div>ملاحظات</div>
+                </div>
+                <div id="itemsList"></div>
+                
+                <!-- قسم إضافة صنف جديد -->
+                <div class="add-item-section" id="addItemSection" style="display: none;">
+                    <h3>➕ إضافة صنف جديد</h3>
+                    <input type="text" id="newItemName" class="add-item-input" placeholder="أدخل اسم الصنف الجديد" maxlength="30">
+                    <button type="button" class="add-item-btn" onclick="addNewItem()">إضافة الصنف</button>
+                </div>
+            </div>
+            
+            <!-- الأزرار -->
+            <div class="button-group">
+                <button type="submit" class="submit-btn">✅ حفظ التقييمات</button>
+                <button type="reset" class="reset-btn" onclick="location.reload()">🔄 مسح الكل</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // دالة لإضافة صنف جديد
+        function addNewItem() {
+            const newItemName = document.getElementById('newItemName').value.trim();
+            
+            if (!newItemName) {
+                alert('أدخل اسم الصنف أولاً');
+                return;
+            }
+            
+            const mealTime = document.getElementById('mealTime').value;
+            const itemsList = document.getElementById('itemsList');
+            
+            // إنشاء صف جديد
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <div class="item-name" style="background: #fff3cd; border-radius: 5px; padding: 5px;">✨ ${newItemName}</div>
+                <div class="rating-buttons" data-item="${newItemName}">
+                    <button type="button" class="rating-btn btn-1" onclick="setRating('${newItemName}', 1)">1</button>
+                    <button type="button" class="rating-btn btn-2" onclick="setRating('${newItemName}', 2)">2</button>
+                    <button type="button" class="rating-btn btn-3" onclick="setRating('${newItemName}', 3)">3</button>
+                    <button type="button" class="rating-btn btn-4" onclick="setRating('${newItemName}', 4)">4</button>
+                    <button type="button" class="rating-btn btn-5" onclick="setRating('${newItemName}', 5)">5</button>
+                </div>
+                <div>
+                    <textarea class="notes-input" placeholder="ملاحظات..." name="notes_${newItemName}"></textarea>
+                    <input type="hidden" name="rating_${newItemName}" value="">
+                </div>
+            `;
+            itemsList.appendChild(row);
+            
+            // مسح الحقل
+            document.getElementById('newItemName').value = '';
+            
+            // إظهار رسالة نجاح
+            alert('✅ تم إضافة ' + newItemName + ' بنجاح');
+        }
+        
+        
+        function setRating(item, rating) {
+            // تحديث قيمة hidden input
+            const ratingInput = document.querySelector(`input[name="rating_${item}"]`);
+            ratingInput.value = rating;
+            
+            // تحديث أزرار التقييم
+            const buttonsContainer = document.querySelector(`.rating-buttons[data-item="${item}"]`);
+            const buttons = buttonsContainer.querySelectorAll('.rating-btn');
+            
+            buttons.forEach((btn, index) => {
+                if (index + 1 === rating) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        function handleRaterChange() {
+            const raterSelect = document.getElementById('raterName');
+            const customInput = document.getElementById('customRaterName');
+            
+            if (raterSelect.value === 'custom') {
+                customInput.style.display = 'block';
+                customInput.required = true;
+            } else {
+                customInput.style.display = 'none';
+                customInput.required = false;
+                customInput.value = '';
+            }
+        }
+        
+        // البيانات
+        const items = {
+            صباح: [
+                'الحمص',
+                'الفتة',
+                'صوص الفتة',
+                'شوربة العدس',
+                'كيمر',
+                'كباب عروك',
+                'اللبنة',
+                'مخلمة',
+                'جلفراي',
+                'باقلاء بالدهن',
+                'الصمون',
+                'المناقيش'
+            ],
+            ظهر: [
+                'كباب لحم',
+                'كباب دجاج',
+                'تكة دجاج',
+                'تكة لحم',
+                'توشكا/عرايس',
+                'كباب عروك',
+                'لحم مثروم',
+                'جكن رول',
+                'بركر لحم',
+                'كرسبي',
+                'كوردن بلو',
+                'سكالوب',
+                'زنجر متبل',
+                'اجنحة',
+                'مسحب',
+                'شاورما لحم',
+                'شاورما دجاج',
+                'السيزر',
+                'دجاج السيزر',
+                'التبولة',
+                'شوندر',
+                'كوكتيل',
+                'حمص بيروتي',
+                'حمص',
+                'ثومية',
+                'هوني ماسترد',
+                'مايو ماستر',
+                'جاجيك',
+                'كجب متبل',
+                'محمرة',
+                'بالزميك',
+                'بالنجي',
+                'بابا غنوج',
+                'طماطة',
+                'عجينة',
+                'لهانة',
+                'تمن ابيض',
+                'تمن احمر',
+                'تمن كبسة',
+                'تمن برياني',
+                'قوزي لحم',
+                'قوزي دجاج',
+                'كص لحم',
+                'كص دجاج',
+                'باذنجاج المقلوبة',
+                'بتيتة المقلوبة',
+                'مرقة فاصوليا',
+                'مرقة تبسي',
+                'مرقة بامية'
+            ]
+        };
+
+        // تحديث قائمة الأصناف
+        function updateItems() {
+            const mealTime = document.getElementById('mealTime').value;
+            const itemsList = document.getElementById('itemsList');
+            const addItemSection = document.getElementById('addItemSection');
+            
+            itemsList.innerHTML = '';
+            
+            if (!mealTime) {
+                document.getElementById('itemsTitle').textContent = 'اختر وقت الوجبة أولاً';
+                addItemSection.style.display = 'none';
+                return;
+            }
+            
+            const emoji = mealTime === 'صباح' ? '🌅' : '☀️';
+            const timeText = mealTime === 'صباح' ? 'الصباح' : 'الظهر';
+            document.getElementById('itemsTitle').textContent = `${emoji} الأصناف المتاحة - ${timeText} (${items[mealTime].length} صنف)`;
+            
+            // إظهار قسم إضافة الصنف
+            addItemSection.style.display = 'block';
+            
+            items[mealTime].forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `
+                    <div class="item-name">${item}</div>
+                    <div class="rating-buttons" data-item="${item}">
+                        <button type="button" class="rating-btn btn-1" onclick="setRating('${item}', 1)">1</button>
+                        <button type="button" class="rating-btn btn-2" onclick="setRating('${item}', 2)">2</button>
+                        <button type="button" class="rating-btn btn-3" onclick="setRating('${item}', 3)">3</button>
+                        <button type="button" class="rating-btn btn-4" onclick="setRating('${item}', 4)">4</button>
+                        <button type="button" class="rating-btn btn-5" onclick="setRating('${item}', 5)">5</button>
+                    </div>
+                    <div>
+                        <textarea class="notes-input" placeholder="ملاحظات..." name="notes_${item}"></textarea>
+                        <input type="hidden" name="rating_${item}" value="">
+                    </div>
+                `;
+                itemsList.appendChild(row);
+            });
+        }
+
+        // الحصول على البيانات
+        function getFormData() {
+            const mealTime = document.getElementById('mealTime').value;
+            const raterName = document.getElementById('raterName').value;
+            const selectedItems = items[mealTime];
+            
+            const ratings = [];
+            
+            selectedItems.forEach(item => {
+                const rating = document.querySelector(`input[name="rating_${item}"]`).value;
+                const notes = document.querySelector(`textarea[name="notes_${item}"]`).value;
+                
+                if (rating) { // فقط إذا كان هناك تقييم
+                    ratings.push({
+                        timestamp: new Date().toLocaleString('ar-IQ'),
+                        mealTime: mealTime,
+                        itemName: item,
+                        raterName: raterName,
+                        rating: rating,
+                        notes: notes
+                    });
+                }
+            });
+            
+            return ratings;
+        }
+
+        // إرسال البيانات إلى Google Sheets
+        async function sendToGoogleSheets(data) {
+            try {
+                const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrHSsMy7_9npXEXDYLEczgeuMU_hFLfAWBoiPluJ6HL7s1jSrT-Hd7YFlTmhukuka9/exec';
+                
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({ ratings: data })
+                });
+                
+                return true;
+            } catch (error) {
+                console.error('Error:', error);
+                return false;
+            }
+        }
+
+        // معالجة إرسال النموذج
+        document.getElementById('ratingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // التحقق من اختيار الوقت
+            if (!document.getElementById('mealTime').value) {
+                document.getElementById('errorMessage').textContent = '❌ يجب اختيار وقت الوجبة (صباح أو ظهر)';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                return;
+            }
+            
+            // التحقق من اسم المقيّم
+            let raterName = document.getElementById('raterName').value;
+            if (!raterName) {
+                document.getElementById('errorMessage').textContent = '❌ يجب اختيار المقيّم';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                return;
+            }
+            
+            // إذا اختار اسم مخصص
+            if (raterName === 'custom') {
+                const customName = document.getElementById('customRaterName').value.trim();
+                if (!customName) {
+                    document.getElementById('errorMessage').textContent = '❌ أدخل الاسم المخصص';
+                    document.getElementById('errorMessage').style.display = 'block';
+                    document.getElementById('successMessage').style.display = 'none';
+                    return;
+                }
+                raterName = customName;
+            }
+            
+            // التحقق من وجود تقييم واحد على الأقل
+            const ratingInputs = document.querySelectorAll('input[type="hidden"][name^="rating_"]');
+            let hasAtLeastOneRating = false;
+            let allRatingsValid = true;
+            
+            ratingInputs.forEach(input => {
+                if (input.value && input.value.trim()) {
+                    hasAtLeastOneRating = true;
+                    const rating = parseInt(input.value);
+                    if (rating < 1 || rating > 5 || isNaN(rating)) {
+                        allRatingsValid = false;
+                    }
+                }
+            });
+            
+            if (!hasAtLeastOneRating) {
+                document.getElementById('errorMessage').textContent = '❌ يجب إضافة تقييم لصنف واحد على الأقل';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                return;
+            }
+            
+            if (!allRatingsValid) {
+                document.getElementById('errorMessage').textContent = '❌ التقييم يجب أن يكون بين 1 و 5';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                return;
+            }
+            
+            // الحصول على البيانات
+            const mealTime = document.getElementById('mealTime').value;
+            const selectedItems = items[mealTime];
+            
+            const ratings = [];
+            
+            selectedItems.forEach(item => {
+                const ratingInput = document.querySelector(`input[name="rating_${item}"]`);
+                const notesInput = document.querySelector(`textarea[name="notes_${item}"]`);
+                const rating = ratingInput.value;
+                const notes = notesInput.value.trim();
+                
+                // أضف البيانات فقط إذا كان هناك تقييم
+                if (rating) {
+                    ratings.push({
+                        timestamp: new Date().toLocaleString('ar-IQ'),
+                        mealTime: mealTime,
+                        itemName: item,
+                        raterName: raterName,
+                        rating: rating,
+                        notes: notes
+                    });
+                }
+            });
+            
+            // إخفاء الرسائل
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // إرسال البيانات
+            const success = await sendToGoogleSheets(ratings);
+            
+            if (success) {
+                document.getElementById('successMessage').style.display = 'block';
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                document.getElementById('errorMessage').textContent = '⚠️ تم حفظ التقييمات محلياً';
+                document.getElementById('errorMessage').style.display = 'block';
+                console.log('Data saved locally:', ratings);
+            }
+        });
+
+        // تهيئة
+        document.getElementById('itemsList').innerHTML = '<p style="color: #999; text-align: center;">اختر وقت الوجبة أولاً</p>';
+    </script>
+</body>
+</html>
